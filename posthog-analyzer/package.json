@@ -1,0 +1,19 @@
+{
+  "name": "posthog-analyzer",
+  "version": "1.0.0",
+  "description": "Daily PostHog session analyzer using Claude AI for behavioral insights",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "analyze": "node index.js",
+    "dashboard": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@google/generative-ai": "^0.24.1",
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.22.1"
+  }
+}

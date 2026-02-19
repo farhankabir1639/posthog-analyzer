@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markopolo Session Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --border: #2a2d3a;
+      --text: #e4e6eb;
+      --text-muted: #8b8f99;
+      --ux: #e67e22;
+      --tech: #e74c3c;
+      --knowledge: #3498db;
+      --motivation: #7f8c8d;
+      --high-value: #9b59b6;
+      --mid-value: #3498db;
+      --low-value: #95a5a6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 700; }
+    .header select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .stat { font-size: 13px; }
+    .stat strong { color: var(--text); }
+    .stat span { color: var(--text-muted); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    /* Section 9 - Executive Summary (at top) */
+    .exec-summary { margin-bottom: 20px; }
+    .exec-summary .summary-text { margin-bottom: 16px; line-height: 1.6; }
+    .priority-callout {
+      background: rgba(241, 196, 15, 0.15);
+      border-left: 4px solid #f1c40f;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .priority-callout strong { display: block; margin-bottom: 4px; }
+    .outreach-section { margin-top: 12px; }
+    .outreach-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+    .outreach-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .outreach-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .copy-btn {
+      background: var(--border);
+      border: none;
+      color: var(--text);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #3a3d4a; }
+
+    /* Section 2 - Sessions Table */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filter-input, .filter-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .filter-input { min-width: 160px; }
+    .filter-input::placeholder { color: var(--text-muted); }
+    .filter-select { min-width: 120px; cursor: pointer; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+    tr { cursor: pointer; transition: background 0.15s; }
+    tr:hover { background: rgba(255,255,255,0.03); }
+    tr.expanded { background: rgba(255,255,255,0.05); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-signup { background: #3498db33; color: #3498db; }
+    .badge-onboarding { background: #9b59b633; color: #9b59b6; }
+    .badge-billing { background: #f39c1233; color: #f39c12; }
+    .badge-post_launch { background: #27ae6033; color: #27ae60; }
+    .badge-company_setup, .badge-connect_store, .badge-configure_channels, .badge-launch_campaign { background: #9b59b633; color: #9b59b6; }
+    .badge-default { background: var(--border); color: var(--text-muted); }
+    .badge-low { background: #27ae6033; color: #27ae60; }
+    .badge-medium { background: #f39c1233; color: #f39c12; }
+    .badge-high { background: #e74c3c33; color: #e74c3c; }
+    .badge-churned { background: #c0392b33; color: #c0392b; }
+    .badge-high-value { background: #9b59b633; color: #9b59b6; }
+    .badge-mid-value { background: #3498db33; color: #3498db; }
+    .badge-low-value { background: #95a5a633; color: #95a5a6; }
+    .score-1-3 { color: #e74c3c; }
+    .score-4-6 { color: #f39c12; }
+    .score-7-10 { color: #27ae60; }
+    .rage-red { color: #e74c3c; font-weight: 600; }
+    .truncate { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-detail {
+      display: none;
+      padding: 16px;
+      background: var(--bg);
+      border-left: 3px solid var(--border);
+      margin: 0 12px 12px;
+    }
+    tr.expanded .row-detail { display: block; }
+    .row-detail p { margin-bottom: 8px; font-size: 13px; }
+    .row-detail ul { margin-left: 20px; margin-bottom: 8px; font-size: 13px; }
+
+    /* Section 3 - Friction Cards */
+    .friction-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .friction-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .friction-grid { grid-template-columns: 1fr; } }
+    .friction-card {
+      border-radius: 8px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    .friction-card.ux { border-left: 4px solid var(--ux); }
+    .friction-card.tech { border-left: 4px solid var(--tech); }
+    .friction-card.knowledge { border-left: 4px solid var(--knowledge); }
+    .friction-card.motivation { border-left: 4px solid var(--motivation); }
+    .friction-card h4 { font-size: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .friction-card .count { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+    .friction-card ul { font-size: 12px; color: var(--text-muted); list-style: none; }
+    .friction-card li { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .friction-card li:last-child { border-bottom: none; }
+
+    /* Section 4 - Feature Suggestions */
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 700px) { .suggestions-grid { grid-template-columns: 1fr; } }
+    .suggestion-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      transition: border-color 0.15s;
+    }
+    .suggestion-card:hover { border-color: #3a3d4a; }
+    .suggestion-card .num { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .suggestion-card h4 { font-size: 14px; margin-bottom: 8px; }
+    .suggestion-card .evidence { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .suggestion-card .meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+
+    /* Section 5 - Funnel */
+    .funnel { margin: 20px 0; }
+    .funnel-stage {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-radius: 4px;
+      border-left: 4px solid var(--border);
+    }
+    .funnel-stage.highlight { border-left-color: #e74c3c; background: rgba(231,76,60,0.1); }
+    .funnel-stage .name { min-width: 180px; font-size: 13px; }
+    .funnel-stage .count { min-width: 40px; font-weight: 600; }
+    .funnel-stage .pct { min-width: 60px; color: var(--text-muted); font-size: 12px; }
+    .funnel-stage .bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .funnel-stage .bar { height: 100%; background: #3498db; border-radius: 4px; transition: width 0.3s; }
+
+    /* Section 6 - Trend */
+    .trend-wrap { padding: 20px 0; }
+    .trend-svg { width: 100%; height: 200px; }
+    .trend-warning {
+      background: rgba(231, 76, 60, 0.15);
+      border: 1px solid #e74c3c;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    /* Section 7 - Churn Feed */
+    .churn-feed { display: flex; flex-direction: column; gap: 12px; }
+    .churn-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid #e74c3c;
+      border-radius: 6px;
+      padding: 16px;
+      transition: border-color 0.15s;
+    }
+    .churn-card:hover { border-left-color: #c0392b; }
+    .churn-card .email { font-weight: 600; margin-bottom: 4px; }
+    .churn-card .summary { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+    .churn-card .meta { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+    .churn-card .cta {
+      display: inline-block;
+      background: #e74c3c;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .churn-card .cta:hover { background: #c0392b; }
+
+    /* Section 8 - Non-Shopify */
+    .non-shopify-panel { }
+    .non-shopify-panel .count { font-size: 28px; font-weight: 700; margin-bottom: 16px; color: var(--text-muted); }
+    .non-shopify-panel .note {
+      background: rgba(241, 196, 15, 0.1);
+      border: 1px solid rgba(241, 196, 15, 0.3);
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+    .non-shopify-panel ul { margin: 12px 0; padding-left: 20px; }
+
+    /* Loading & Empty */
+    .loading { text-align: center; padding: 48px; color: var(--text-muted); }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+    .empty-state h3 { color: var(--text); margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Section 1: Header -->
+    <header class="header">
+      <h1>Markopolo Session Intelligence</h1>
+      <select id="dateSelect" aria-label="Select analysis date">
+        <option value="">Loading...</option>
+      </select>
+      <div class="stats-bar" id="statsBar">
+        <div class="stat"><strong id="statSessions">0</strong> <span>Total Sessions</span></div>
+        <div class="stat"><strong id="statScore">—</strong> <span>Avg Session Score</span></div>
+        <div class="stat"><strong id="statChurn">0</strong> <span>High Churn Count</span></div>
+        <div class="stat"><strong id="statOutreach">0</strong> <span>Users Needing Outreach</span></div>
+      </div>
+    </header>
+
+    <div id="mainContent">
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Loading dashboard...</p>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <h3>No analysis data yet</h3>
+        <p>Run <code>node index.js</code> first to generate session insights.</p>
+      </div>
+      <div id="dashboard" style="display:none">
+        <!-- Section 9: Executive Summary (at top) -->
+        <section class="card exec-summary">
+          <div class="card-title">Executive Summary</div>
+          <div class="summary-text" id="execSummary">—</div>
+          <div class="priority-callout" id="priorityCallout" style="display:none">
+            <strong>Priority Product Fix</strong>
+            <span id="priorityFix">—</span>
+          </div>
+          <div class="outreach-section">
+            <div class="outreach-header">
+              <strong>Users Needing Outreach</strong>
+              <button id="copyOutreachList" class="copy-btn" style="padding:6px 12px;font-size:12px">Copy outreach list</button>
+            </div>
+            <div class="outreach-list" id="outreachList"></div>
+          </div>
+        </section>
+
+        <!-- Section 2: Sessions Table -->
+        <section class="card">
+          <div class="card-title">Last 20 Sessions — User Value</div>
+          <div class="filter-bar">
+            <input type="text" id="filterEmail" placeholder="Search email..." class="filter-input" />
+            <select id="filterChurn" class="filter-select" aria-label="Filter by churn risk">
+              <option value="">Churn: All</option>
+              <option value="low">low</option>
+              <option value="medium">medium</option>
+              <option value="high">high</option>
+              <option value="churned">churned</option>
+            </select>
+            <select id="filterValue" class="filter-select" aria-label="Filter by user value">
+              <option value="">Value: All</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MID">MID</option>
+              <option value="LOW">LOW</option>
+            </select>
+            <select id="filterJourney" class="filter-select" aria-label="Filter by journey stage">
+              <option value="">Journey: All</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th><th>Country</th><th>Plan</th><th>Journey</th><th>Score</th>
+                  <th>Churn</th><th>Value</th><th>Drop-off</th><th>Action</th><th>Rage</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Friction Map -->
+        <section class="card">
+          <div class="card-title">Friction Point Map</div>
+          <div class="friction-grid" id="frictionGrid"></div>
+        </section>
+
+        <!-- Section 4: Feature Suggestions -->
+        <section class="card">
+          <div class="card-title">Top 10 Feature Suggestions</div>
+          <div class="suggestions-grid" id="suggestionsGrid"></div>
+          <button id="loadSuggestions" class="copy-btn" style="margin-top:12px;padding:8px 16px">Load Feature Suggestions (Claude)</button>
+        </section>
+
+        <!-- Section 5: Funnel -->
+        <section class="card">
+          <div class="card-title">Onboarding Funnel Drop-off</div>
+          <div class="funnel" id="funnel"></div>
+        </section>
+
+        <!-- Section 6: Quality Trend -->
+        <section class="card">
+          <div class="card-title">Session Quality Trend (Last 7 Days)</div>
+          <div class="trend-wrap" id="trendWrap"></div>
+        </section>
+
+        <!-- Section 7: Churn Feed -->
+        <section class="card">
+          <div class="card-title">Churn Early Warning Feed</div>
+          <div class="churn-feed" id="churnFeed"></div>
+        </section>
+
+        <!-- Section 8: Non-Shopify -->
+        <section class="card">
+          <div class="card-title">Non-Shopify User Tracker</div>
+          <div class="non-shopify-panel" id="nonShopifyPanel"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api';
+    let currentDate = null;
+    let allDates = [];
+    let cachedSessions = [];
+
+    function truncate(s, len = 25) {
+      if (!s) return '—';
+      return s.length > len ? s.slice(0, len) + '…' : s;
+    }
+
+    function applySessionFilters() {
+      const emailQ = (document.getElementById('filterEmail').value || '').trim().toLowerCase();
+      const churnQ = (document.getElementById('filterChurn').value || '').toLowerCase();
+      const valueQ = document.getElementById('filterValue').value || '';
+      const journeyQ = (document.getElementById('filterJourney').value || '').trim();
+
+      const filtered = cachedSessions.filter((s) => {
+        if (emailQ && !(s.person?.email || '').toLowerCase().includes(emailQ)) return false;
+        if (churnQ && (s.analysis?.churn_risk || '').toLowerCase() !== churnQ) return false;
+        if (valueQ && (s.user_value_segment || 'LOW') !== valueQ) return false;
+        if (journeyQ && (s.analysis?.journey_stage || '').trim() !== journeyQ) return false;
+        return true;
+      });
+      renderSessionsTable(filtered);
+    }
+
+    function renderSessionsTable(sessions) {
+      const tbody = document.getElementById('sessionsTable');
+      tbody.innerHTML = '';
+      sessions.forEach((s, i) => {
+        const a = s.analysis || {};
+        const value = s.user_value_segment || 'LOW';
+        const rageCount = s.meta?.rage_clicks ?? s.meta?.rage_click_count ?? 0;
+        const j = (a.journey_stage || '').replace(/\s/g, '_').toLowerCase();
+        const journeyClass = ['signup','company_setup','connect_store','configure_channels','launch_campaign','post_launch','billing','onboarding'].includes(j) ? 'badge-' + j : 'badge-default';
+        const score = a.session_quality_score ?? 0;
+        const scoreClass = score <= 3 ? 'score-1-3' : score <= 6 ? 'score-4-6' : 'score-7-10';
+        const churnClass = 'badge-' + (a.churn_risk || 'low');
+        const valueClass = 'badge-' + value.toLowerCase().replace(' ', '-') + '-value';
+
+        const tr = document.createElement('tr');
+        tr.dataset.idx = i;
+        tr.innerHTML = `
+          <td title="${s.person?.email || ''}">${truncate(s.person?.email || '—', 20)}</td>
+          <td>${s.person?.country || '—'}</td>
+          <td>${s.person?.plan || '—'}</td>
+          <td><span class="badge ${journeyClass}">${a.journey_stage || '—'}</span></td>
+          <td class="${scoreClass}">${score}</td>
+          <td><span class="badge ${churnClass}">${a.churn_risk || '—'}</span></td>
+          <td><span class="badge ${valueClass}">${value}</span></td>
+          <td class="truncate" title="${a.drop_off_point || ''}">${truncate(a.drop_off_point, 15)}</td>
+          <td class="truncate" title="${a.recommended_action || ''}">${truncate(a.recommended_action, 15)}</td>
+          <td class="${rageCount > 0 ? 'rage-red' : ''}">${rageCount}</td>
+        `;
+        const detail = document.createElement('td');
+        detail.colSpan = 10;
+        detail.className = 'row-detail';
+        detail.innerHTML = `
+          <p><strong>Behavioral Summary:</strong> ${a.behavioral_summary || '—'}</p>
+          <p><strong>Friction:</strong></p><ul>${(a.friction_signals || []).map(f => '<li>' + f + '</li>').join('')}</ul>
+          <p><strong>Intent:</strong></p><ul>${(a.intent_signals || []).map(f => '<li>' + f + '</li>').join('')}</ul>
+          <p><strong>Hidden patterns:</strong></p><ul>${(a.hidden_patterns || []).map(f => '<li>' + f + '</li>').join('')}</ul>
+        `;
+        tr.appendChild(detail);
+        tr.onclick = (e) => { if (!e.target.closest('button')) tr.classList.toggle('expanded'); };
+        tbody.appendChild(tr);
+      });
+    }
+
+    function categorizeFriction(text) {
+      const t = (text || '').toLowerCase();
+      if (/rage|dead click|repeated|navigation|confused|interface|unclear/.test(t)) return 'ux';
+      if (/error|failed|reload|broken|submit|technical/.test(t)) return 'tech';
+      if (/pause|bounced|skipped|config|didn't know|confused/.test(t)) return 'knowledge';
+      if (/short|billing|low engagement|interest|bounce/.test(t)) return 'motivation';
+      return 'ux';
+    }
+
+    const FUNNEL_EVENTS = [
+      { key: 'signed_up', events: ['User_Signed_Up'], label: 'Signed up' },
+      { key: 'verified', events: ['User_Verified'], label: 'Verified email' },
+      { key: 'company', events: ['Business_Info_Verified', 'Company_Setup'], label: 'Completed company setup' },
+      { key: 'billing', events: ['View_Billing'], label: 'Viewed billing' },
+      { key: 'dashboard', events: ['Homepage_View'], label: 'Reached dashboard' },
+    ];
+
+    async function fetchAvailableDates() {
+      const r = await fetch(API + '/available-dates');
+      return r.json();
+    }
+
+    async function fetchInsights(date) {
+      const r = await fetch(API + '/insights?date=' + encodeURIComponent(date));
+      return r.json();
+    }
+
+    async function fetchFeatureSuggestions(date) {
+      const r = await fetch(API + '/feature-suggestions?date=' + encodeURIComponent(date));
+      return r.json();
+    }
+
+    async function loadDates() {
+      allDates = await fetchAvailableDates();
+      const sel = document.getElementById('dateSelect');
+      sel.innerHTML = '';
+      if (allDates.length === 0) {
+        sel.innerHTML = '<option value="">No dates</option>';
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+        return;
+      }
+      allDates.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        sel.appendChild(opt);
+      });
+      currentDate = allDates[0];
+      sel.value = currentDate;
+      sel.addEventListener('change', () => { currentDate = sel.value; loadDashboard(); });
+      await loadDashboard();
+    }
+
+    async function loadDashboard() {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'none';
+
+      const data = await fetchInsights(currentDate);
+      document.getElementById('loading').style.display = 'none';
+
+      if (!data) {
+        document.getElementById('emptyState').style.display = 'block';
+        document.getElementById('emptyState').querySelector('h3').textContent = 'No data for selected date';
+        return;
+      }
+
+      document.getElementById('dashboard').style.display = 'block';
+      renderDashboard(data);
+    }
+
+    function renderDashboard(data) {
+      const sessions = (data.individual_sessions || []).slice(0, 20);
+      const synthesis = data.daily_synthesis || {};
+      const dist = synthesis.churn_risk_distribution || {};
+      const highChurn = (dist.high || 0) + (dist.churned || 0);
+      const outreach = synthesis.users_needing_outreach || [];
+      const avgScore = sessions.length
+        ? (sessions.reduce((s, x) => s + ((x.analysis?.session_quality_score) ?? 0), 0) / sessions.length).toFixed(1)
+        : '—';
+
+      document.getElementById('statSessions').textContent = data.total_sessions || 0;
+      document.getElementById('statScore').textContent = avgScore;
+      document.getElementById('statChurn').textContent = highChurn;
+      document.getElementById('statOutreach').textContent = outreach.length;
+
+      document.getElementById('execSummary').textContent = synthesis.executive_summary || 'No summary.';
+      const pc = document.getElementById('priorityCallout');
+      if (synthesis.priority_product_fix) {
+        pc.style.display = 'block';
+        document.getElementById('priorityFix').textContent = synthesis.priority_product_fix;
+      } else pc.style.display = 'none';
+
+      const ol = document.getElementById('outreachList');
+      ol.innerHTML = '';
+      outreach.forEach(email => {
+        const div = document.createElement('div');
+        div.className = 'outreach-item';
+        div.innerHTML = `<span>${email}</span><button class="copy-btn" data-email="${email}">Copy</button>`;
+        div.querySelector('button').onclick = () => { navigator.clipboard.writeText(email); };
+        ol.appendChild(div);
+      });
+      const copyBtn = document.getElementById('copyOutreachList');
+      copyBtn.disabled = outreach.length === 0;
+      copyBtn.onclick = () => {
+        const list = outreach.join(', ');
+        navigator.clipboard.writeText(list).then(() => {
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = orig; }, 1500);
+        });
+      };
+
+      // Sessions table
+      cachedSessions = sessions;
+      const journeySelect = document.getElementById('filterJourney');
+      journeySelect.innerHTML = '<option value="">Journey: All</option>';
+      const journeyStages = [...new Set(sessions.map(s => (s.analysis?.journey_stage || '').trim()).filter(Boolean))].sort();
+      journeyStages.forEach(js => {
+        const opt = document.createElement('option');
+        opt.value = js;
+        opt.textContent = js;
+        journeySelect.appendChild(opt);
+      });
+      document.getElementById('filterEmail').value = '';
+      document.getElementById('filterChurn').value = '';
+      document.getElementById('filterValue').value = '';
+      document.getElementById('filterJourney').value = '';
+      renderSessionsTable(sessions);
+      ['filterEmail', 'filterChurn', 'filterValue', 'filterJourney'].forEach(id => {
+        const el = document.getElementById(id);
+        el.oninput = el.onchange = () => applySessionFilters();
+      });
+
+      // Friction map - count sessions affected per bucket
+      const topFriction = synthesis.top_friction_points || [];
+      const buckets = { ux: [], tech: [], knowledge: [], motivation: [] };
+      const sessionCounts = { ux: new Set(), tech: new Set(), knowledge: new Set(), motivation: new Set() };
+      topFriction.forEach(fp => {
+        const cat = categorizeFriction(fp);
+        buckets[cat].push(fp);
+      });
+      sessions.forEach((s, i) => {
+        (s.analysis?.friction_signals || []).forEach(fp => {
+          const cat = categorizeFriction(fp);
+          sessionCounts[cat].add(i);
+        });
+      });
+      const frictionCards = [
+        { type: 'ux', title: 'UX Blockers', icon: '🖱️' },
+        { type: 'tech', title: 'Technical Blockers', icon: '⚙️' },
+        { type: 'knowledge', title: 'Knowledge Blockers', icon: '📚' },
+        { type: 'motivation', title: 'Motivation Blockers', icon: '📉' },
+      ];
+      const fg = document.getElementById('frictionGrid');
+      fg.innerHTML = '';
+      frictionCards.forEach(({ type, title, icon }) => {
+        const items = buckets[type] || [];
+        const affected = sessionCounts[type].size;
+        const card = document.createElement('div');
+        card.className = 'friction-card ' + type;
+        card.innerHTML = `
+          <h4>${icon} ${title}</h4>
+          <div class="count">${affected} sessions</div>
+          <ul>${items.slice(0, 3).map(i => '<li>' + truncate(i, 50) + '</li>').join('') || '<li>None</li>'}</ul>
+        `;
+        fg.appendChild(card);
+      });
+
+      // Feature suggestions - load on button click
+      document.getElementById('suggestionsGrid').innerHTML = '<p class="empty-state" style="padding:24px">Click "Load Feature Suggestions" to generate.</p>';
+      document.getElementById('loadSuggestions').onclick = async () => {
+        document.getElementById('loadSuggestions').disabled = true;
+        document.getElementById('loadSuggestions').textContent = 'Loading...';
+        const suggestions = await fetchFeatureSuggestions(currentDate);
+        document.getElementById('loadSuggestions').disabled = false;
+        document.getElementById('loadSuggestions').textContent = 'Load Feature Suggestions (Claude)';
+        renderSuggestions(suggestions);
+      };
+
+      // Funnel
+      const funnelData = [];
+      const total = sessions.length;
+      let prevCount = total;
+      let maxDrop = 0;
+      let maxDropIdx = -1;
+      FUNNEL_EVENTS.forEach((fe, i) => {
+        const count = sessions.filter(s => {
+          const evts = s.signals?.named_events || [];
+          return fe.events.some(e => evts.includes(e));
+        }).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        const dropPct = prevCount ? Math.round(((prevCount - count) / prevCount) * 100) : 0;
+        if (dropPct > maxDrop && i > 0) { maxDrop = dropPct; maxDropIdx = i; }
+        prevCount = count;
+        funnelData.push({ ...fe, count, pct, dropPct });
+      });
+      const funnelEl = document.getElementById('funnel');
+      funnelEl.innerHTML = funnelData.map((f, i) => `
+        <div class="funnel-stage ${i === maxDropIdx ? 'highlight' : ''}">
+          <span class="name">${f.label}</span>
+          <span class="count">${f.count}</span>
+          <span class="pct">${f.pct}% of total</span>
+          <span class="pct">${f.dropPct}% drop</span>
+          <div class="bar-wrap"><div class="bar" style="width:${f.pct}%"></div></div>
+        </div>
+      `).join('');
+
+      // Trend - need last 7 files
+      loadTrend();
+
+      // Churn feed
+      const churnSessions = sessions.filter(s => ['high','churned'].includes((s.analysis?.churn_risk || '').toLowerCase()));
+      const cf = document.getElementById('churnFeed');
+      cf.innerHTML = churnSessions.length ? churnSessions.map(s => {
+        const a = s.analysis || {};
+        const summary = (a.behavioral_summary || '').split('.')[0] + '.';
+        const genAt = data.generated_at ? new Date(data.generated_at) : new Date();
+        const hours = Math.round((Date.now() - genAt) / 3600000);
+        const timeAgo = hours < 1 ? 'just now' : hours < 24 ? `${hours}h ago` : `${Math.floor(hours/24)}d ago`;
+        return `
+          <div class="churn-card">
+            <div class="email">${s.person?.email || s.session_id}</div>
+            <div class="summary">${summary}</div>
+            <div class="meta">Analyzed ${timeAgo}</div>
+            <button class="cta">${a.recommended_action || 'Review session'}</button>
+          </div>
+        `;
+      }).join('') : '<p class="empty-state" style="padding:24px">No high-churn sessions.</p>';
+
+      // Non-Shopify
+      const nonShopify = sessions.filter(s => s.signals?.is_non_shopify === true);
+      const stages = {};
+      const dropOffs = {};
+      nonShopify.forEach(s => {
+        const j = s.analysis?.journey_stage || 'unknown';
+        stages[j] = (stages[j] || 0) + 1;
+        const d = s.analysis?.drop_off_point || 'unknown';
+        dropOffs[d] = (dropOffs[d] || 0) + 1;
+      });
+      const nsp = document.getElementById('nonShopifyPanel');
+      nsp.innerHTML = `
+        <div class="count">${nonShopify.length} non-Shopify users</div>
+        <p><strong>Journey stages:</strong></p>
+        <ul>${Object.entries(stages).map(([k,v]) => `<li>${k}: ${v}</li>`).join('') || '<li>None</li>'}</ul>
+        <p><strong>Common drop-offs:</strong></p>
+        <ul>${Object.entries(dropOffs).slice(0, 5).map(([k,v]) => `<li>${truncate(k,40)}: ${v}</li>`).join('') || '<li>None</li>'}</ul>
+        <div class="note">These users need a separate onboarding flow.</div>
+      `;
+    }
+
+    function renderSuggestions(suggestions) {
+      const grid = document.getElementById('suggestionsGrid');
+      if (!Array.isArray(suggestions) || suggestions.length === 0) {
+        grid.innerHTML = '<p class="empty-state" style="padding:24px">No suggestions.</p>';
+        return;
+      }
+      grid.innerHTML = suggestions.slice(0, 10).map((s, i) => `
+        <div class="suggestion-card">
+          <div class="num">#${i + 1}</div>
+          <h4>${s.feature_idea || s.title || '—'}</h4>
+          <div class="evidence">${s.behavior_evidence || s.why || '—'}</div>
+          <div class="meta">
+            <span class="badge badge-${(s.impact || 'medium').toLowerCase()}">${s.impact || 'Medium'}</span>
+            <span>${s.segment_helped || s.segment || '—'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadTrend() {
+      const dates = allDates.slice(0, 7).reverse();
+      const scores = [];
+      for (const d of dates) {
+        const data = await fetchInsights(d);
+        const sessions = data?.individual_sessions || [];
+        const avg = sessions.length
+          ? sessions.reduce((s, x) => s + (x.analysis?.session_quality_score ?? 0), 0) / sessions.length
+          : 0;
+        scores.push({ date: d, avg, total: sessions.length });
+      }
+      let declining = false;
+      if (scores.length >= 3) {
+        const last3 = scores.slice(-3).map(x => x.avg);
+        declining = last3[0] > last3[1] && last3[1] > last3[2];
+      }
+      const h = 180;
+      const w = 600;
+      const denom = Math.max(scores.length - 1, 1);
+      let path = '';
+      scores.forEach((s, i) => {
+        const x = (i / denom) * (w - 40) + 20;
+        const y = h - 20 - (s.avg / 10) * (h - 40);
+        path += (i === 0 ? 'M' : 'L') + x + ',' + y;
+      });
+      const trendWrap = document.getElementById('trendWrap');
+      trendWrap.innerHTML = `
+        <svg class="trend-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+          <line x1="20" y1="${h-20}" x2="${w-20}" y2="${h-20}" stroke="#2a2d3a" stroke-width="1"/>
+          <line x1="20" y1="20" x2="20" y2="${h-20}" stroke="#2a2d3a" stroke-width="1"/>
+          <path d="${path}" fill="none" stroke="#3498db" stroke-width="2"/>
+          ${scores.map((s, i) => {
+            const x = (i / denom) * (w - 40) + 20;
+            const y = h - 20 - (s.avg / 10) * (h - 40);
+            return `<circle cx="${x}" cy="${y}" r="4" fill="#3498db" data-date="${s.date}" data-avg="${s.avg}" data-total="${s.total}"/>`;
+          }).join('')}
+        </svg>
+        ${declining ? '<div class="trend-warning">⚠️ Session quality declining over last 3 days</div>' : ''}
+      `;
+      const tipEl = document.createElement('div');
+      tipEl.id = 'trendTooltip';
+      tipEl.style.cssText = 'position:absolute;background:#1a1d27;padding:8px 12px;border-radius:4px;font-size:12px;pointer-events:none;border:1px solid #2a2d3a;display:none;z-index:10;';
+      trendWrap.style.position = 'relative';
+      trendWrap.appendChild(tipEl);
+      trendWrap.querySelectorAll('circle').forEach(c => {
+        c.style.cursor = 'pointer';
+        c.addEventListener('mouseenter', function() {
+          tipEl.textContent = `${this.dataset.date}: ${Number(this.dataset.avg).toFixed(1)} avg (${this.dataset.total} sessions)`;
+          tipEl.style.display = 'block';
+          tipEl.style.left = '20px';
+          tipEl.style.top = '10px';
+        });
+        c.addEventListener('mouseleave', function() { tipEl.style.display = 'none'; });
+      });
+    }
+
+    loadDates();
+  </script>
+</body>
+</html>
